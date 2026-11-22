@@ -879,8 +879,68 @@ regression <- lm(CenterFrequency ~ PeakFrequency, data = fishsounds_clean)
 summary(regression)
 #inch resting
 
+#data frame with PC scores and genus
+pca_data <- data.frame(
+  PC1 = pr.out$x[,1],
+  PC2 = pr.out$x[,2],
+  genus = fishsounds_clean$genus
+)
+
+#plot PCA with 95% confidence ellipses
+ggplot(pca_data, aes(x = PC1,
+                     y = PC2, 
+                     color = genus, 
+                     fill = genus)) +
+  geom_point(size = 2,
+             alpha = 0.7) +
+  stat_ellipse(
+    geom = "polygon",
+    level = 0.95,
+    alpha = 0.2
+  ) +
+  labs(
+    title = "PCA of Fish Sounds by Genus",
+    x =  "PC1",
+    y = "PC2",
+  ) 
 
 
 
+
+
+# pulse rate ----
+#new column
+fishsounds_clean <- fishsounds_clean|>
+  mutate(pulserate = Pulses/Duration)
+
+#distribution of data
+ggplot(fishsounds_clean,
+       aes(x=genus,
+           y=pulserate,
+           color=genus))+
+  geom_violin()+
+  geom_point(position = position_jitter(seed = 1,
+                                        width = 0.2))+
+  theme(legend.position = "none")
+
+#anova test
+#significant??
+oneway.test(pulserate ~ genus, 
+            data = fishsounds_clean, 
+            var.equal = FALSE)
+
+#posthoc
+pairwise.t.test(fishsounds_clean$pulserate, 
+                fishsounds_clean$genus, 
+                p.adjust.method = "bonferroni", 
+                pool.sd = FALSE)
+
+#mean
+fishsounds_clean|>
+  group_by(genus)|>
+  summarise(mean(pulserate))
+fishsounds_clean|>
+  group_by(genus)|>
+  summarise(sd(pulserate))
 
 
