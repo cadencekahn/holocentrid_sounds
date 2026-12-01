@@ -240,7 +240,9 @@ duration_general <- ggplot(fishsounds_clean,
   geom_violin()+
   geom_point(position = position_jitter(seed = 1, 
                                         width = 0.2)) +
-  theme(legend.position = "none")
+  theme(legend.position = "none")+
+  theme_minimal()+
+  labs(x = NULL)
 
 #centerfreq
 centerfreq_general <- ggplot(fishsounds_clean, 
@@ -250,7 +252,9 @@ centerfreq_general <- ggplot(fishsounds_clean,
   geom_violin()+
   geom_point(position = position_jitter(seed = 1, 
                                         width = 0.2)) +
-  theme(legend.position = "none")
+  theme(legend.position = "none")+
+  theme_minimal()+
+  labs(x = NULL)
 
 #peakfreq
 peakfreq_general <- ggplot(fishsounds_clean, 
@@ -260,7 +264,9 @@ peakfreq_general <- ggplot(fishsounds_clean,
   geom_violin()+
   geom_point(position = position_jitter(seed = 1, 
                                         width = 0.2)) +
-  theme(legend.position = "none")
+  theme(legend.position = "none")+
+  theme_minimal()+
+  labs(x = NULL)
 
 #bandwidth
 bandwidth_general<- ggplot(fishsounds_clean, 
@@ -270,7 +276,9 @@ bandwidth_general<- ggplot(fishsounds_clean,
   geom_violin()+
   geom_point(position = position_jitter(seed = 1, 
                                         width = 0.2)) +
-  theme(legend.position = "none")
+  theme(legend.position = "none")+
+  theme_minimal()+
+  labs(x = NULL)
 
 #pulse count
 pulsecount_general <- ggplot(fishsounds_clean, 
@@ -280,7 +288,9 @@ pulsecount_general <- ggplot(fishsounds_clean,
   geom_violin()+
   geom_point(position = position_jitter(seed = 1, 
                                         width = 0.2)) +
-  theme(legend.position = "none")
+  theme(legend.position = "none")+
+  theme_minimal()+
+  labs(x = NULL)
 
 grid.arrange(duration_general, 
              centerfreq_general, 
@@ -296,7 +306,11 @@ duration_generalbybehavior <- ggplot(fishsounds_clean,
   geom_violin()+
   geom_point(aes(color = behavior_clean),
              position = position_jitter(seed = 1, 
-                                        width = 0.2))
+                                        width = 0.2))+
+  theme_minimal()+
+  labs( x = NULL)
+
+duration_generalbybehavior
 
 #centerfreq
 centerfreq_generalbybehavior <- ggplot(fishsounds_clean, 
@@ -1041,6 +1055,49 @@ ggplot(pca_data_peakfreq, aes(x = PC1,
 
 #loading table
 round(pr.out_centerfreq$rotation, 3)
+
+#layering?
+# Loading data
+pca_loadings <- data.frame(
+  Variable = rownames(pr.out$rotation),
+  PC1 = pr.out$rotation[,1],
+  PC2 = pr.out$rotation[,2]
+)
+
+# Scale arrows to fit PCA graph
+arrow_scale <- 5
+
+# Original PCA graph with loading arrows layered on top
+ggplot(pca_data, aes(x = PC1,
+                     y = PC2,
+                     color = genus,
+                     fill = genus)) +
+  geom_point(size = 2,
+             alpha = 0.7) +
+  stat_ellipse(geom = "polygon",
+               level = 0.95,
+               alpha = 0.2) +
+  geom_segment(
+    data = pca_loadings,
+    aes(x = 0, y = 0,
+        xend = PC1 * arrow_scale,
+        yend = PC2 * arrow_scale),
+    inherit.aes = FALSE,
+    color = "black",
+    arrow = arrow(length = unit(0.2, "cm"))
+  ) +
+  geom_text(
+    data = pca_loadings,
+    aes(x = PC1 * arrow_scale,
+        y = PC2 * arrow_scale,
+        label = Variable),
+    inherit.aes = FALSE,
+    color = "black",
+    vjust = -0.5
+  ) +
+  labs(title = "PCA of Fish Sounds by Genus",
+       y = "PC2")+
+  theme_minimal()
 # pulse rate ----
 #new column
 fishsounds_clean <- fishsounds_clean|>
