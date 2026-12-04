@@ -930,7 +930,8 @@ ggplot(pca_data, aes(x = PC1,
                level = 0.95,
                alpha = 0.2) +
   labs(title = "PCA of Fish Sounds by Genus",
-       y = "PC2") 
+       y = "PC2")+
+  theme_minimal()
 
 #loading table
 round(pr.out$rotation, 3)
@@ -1001,7 +1002,9 @@ ggplot(pca_data_centerfreq, aes(x = PC1,
                level = 0.95,
                alpha = 0.2) +
   labs(title = "PCA of Fish Sounds by Genus",
-       y = "PC2") 
+       y = "PC2") +
+  theme_minimal()
+
 
 #loading table
 round(pr.out_centerfreq$rotation, 3)
@@ -1051,7 +1054,8 @@ ggplot(pca_data_peakfreq, aes(x = PC1,
                level = 0.95,
                alpha = 0.2) +
   labs(title = "PCA of Fish Sounds by Genus",
-       y = "PC2") 
+       y = "PC2") +
+  theme_minimal()
 
 #loading table
 round(pr.out_centerfreq$rotation, 3)
@@ -1134,3 +1138,17 @@ fishsounds_clean|>
   summarise(sd(pulserate))
 
 
+
+# counts bc i don't want my graphs to look different ----
+ggplot(fishsounds_clean, aes(x= genus, fill = genus))+
+  geom_bar()+
+  theme_minimal()+
+  theme(legend.position = "none")+
+  labs(x = NULL, y = NULL)
+
+ggplot(fishsounds_clean, aes(x = genus, fill = behavior_clean))+
+  geom_bar()+
+  theme_minimal()+
+  labs(x = NULL, y = NULL, fill = "Behavior")
+
+  
